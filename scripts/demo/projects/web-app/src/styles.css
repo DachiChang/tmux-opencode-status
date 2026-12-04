@@ -1,0 +1,16 @@
+.app {
+  font-family: system-ui, sans-serif;
+  color: #1f2937;
+  background: #ffffff;
+}
+
+.navbar {
+  display: flex;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.menu li {
+  padding: 0.5rem 1rem;
+}
