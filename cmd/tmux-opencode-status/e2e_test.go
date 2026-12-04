@@ -204,6 +204,21 @@ func (e *env) tuiUnderShell(dir string) string {
 	return win
 }
 
+// waitAltScreen waits until the TUI in window win is on the alternate screen. The plugin cannot recognize a TUI before
+// that, so timing targets start here rather than when the window is created (which also counts process startup).
+func (e *env) waitAltScreen(win string, within time.Duration) {
+	e.t.Helper()
+	start := time.Now()
+	var last string
+	for time.Since(start) < within {
+		if last = strings.TrimSpace(e.inTmux("display-message", "-p", "-t", win, "#{alternate_on}")); last == "1" {
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	e.t.Fatalf("TUI in %s did not enter the alternate screen within %v (alternate_on=%q)", win, within, last)
+}
+
 func (e *env) tuiCmd(prefix, dir string, extra ...string) string {
 	must(e.t, os.MkdirAll(dir, 0o755))
 	return strings.TrimSpace(e.inTmux("new-window", "-d", "-P", "-F", "#{window_id}", "-c", dir, strings.TrimSpace(prefix+" "+strings.Join(append([]string{e.bin}, extra...), " "))))
@@ -238,6 +253,22 @@ func (e *env) eventually(within time.Duration, what string, ok func(string) bool
 	return 0
 }
 
+// waitHooks polls `show-hooks <flags>` (for example -g or -gw) until ok accepts the output.
+func (e *env) waitHooks(flags string, within time.Duration, what string, ok func(string) bool) {
+	e.t.Helper()
+	start := time.Now()
+	var last string
+	for time.Since(start) < within {
+		if last = e.inTmux("show-hooks", flags); ok(last) {
+			return
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	e.t.Fatalf("%s: not reached within %v, current hooks:\n%s", what, within, last)
+}
+
+func hasWakeHook(hooks string) bool { return strings.Contains(hooks, "wait-for -S tos_wake") }
+
 func must(t *testing.T, err error) {
 	t.Helper()
 	if err != nil {
@@ -252,7 +283,7 @@ func TestSidebarFollowsTUIAndTabChangesOnARealTmux(t *testing.T) {
 	e.eventually(3*time.Second, "shows no TUI after startup", func(s string) bool { return strings.Contains(s, "No OpenCode TUI running") })
 
 	// TUI appears: keep the group and show "No tabs" (there is no tab data yet)
-	e.tui(api, "--server", "http://127.0.0.1:1")
+	e.waitAltScreen(e.tui(api, "--server", "http://127.0.0.1:1"), 5*time.Second)
 	d := e.eventually(time.Second, "new TUI appears within 1 second", func(s string) bool {
 		return strings.Contains(s, "api") && strings.Contains(s, "No tabs")
 	})
@@ -266,9 +297,10 @@ func TestSidebarFollowsTUIAndTabChangesOnARealTmux(t *testing.T) {
 	t.Logf("tab appears → screen: %v", d)
 
 	// A second TUI in the same directory: not duplicated; a TUI in another directory forms its own group, sorted by full path
-	e.tui(api, "-c")
+	e.waitAltScreen(e.tui(api, "-c"), 5*time.Second)
 	web := filepath.Join(e.dir, "work", "web")
 	webWin := e.tui(web)
+	e.waitAltScreen(webWin, 5*time.Second)
 	e.writeTabs(e.tabsJSON(map[string][]string{api: {"修正登入", "write tests"}, web: {"landing"}, filepath.Join(e.dir, "work", "old"): {"歷史"}}))
 	e.eventually(time.Second, "two directories", func(s string) bool { return strings.Contains(s, "landing") })
 	s := e.sidebar()
@@ -304,10 +336,7 @@ func TestMissedNotificationIsCaughtByBackstopWithin10Seconds(t *testing.T) {
 func TestStoppingDaemonRemovesItsHooksOnly(t *testing.T) {
 	e := newEnv(t)
 	e.inTmux("set-hook", "-g", "pane-exited[3]", "display-message user-hook")
-	time.Sleep(500 * time.Millisecond)
-	if !strings.Contains(e.inTmux("show-hooks", "-gw"), "wait-for -S tos_wake") {
-		t.Fatal("the daemon should have wake-up hooks while running")
-	}
+	e.waitHooks("-gw", 5*time.Second, "the daemon should have wake-up hooks while running", hasWakeHook)
 	must(t, e.daemon.Process.Signal(syscall.SIGTERM))
 	_ = e.daemon.Wait()
 	hooks := e.inTmux("show-hooks", "-gw")
@@ -759,7 +788,9 @@ func TestModeOptionIsPluginPrefixedAndOtherOptionsStayUntouched(t *testing.T) {
 func TestStoppingDaemonAlsoRemovesTheModeHook(t *testing.T) {
 	e := newEnv(t)
 	e.inTmux("set-hook", "-g", "after-set-option[3]", "display-message user-hook")
-	time.Sleep(500 * time.Millisecond)
+	e.waitHooks("-g", 5*time.Second, "the daemon should have its mode hook while running", func(hooks string) bool {
+		return strings.Contains(hooks, "@opencode-status-mode") && strings.Contains(hooks, "tos_wake")
+	})
 	must(t, e.daemon.Process.Signal(syscall.SIGTERM))
 	_ = e.daemon.Wait()
 	hooks := e.inTmux("show-hooks", "-g")
