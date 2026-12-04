@@ -15,6 +15,11 @@
     {
      "id": "ses_R",
      "projectID": "proj_demo",
+     "model": {
+      "id": "ok",
+      "providerID": "mock",
+      "variant": "default"
+     },
      "cost": 0,
      "tokens": {
       "input": 0,
@@ -45,6 +50,11 @@
      "id": "ses_C",
      "parentID": "ses_R",
      "projectID": "proj_demo",
+     "model": {
+      "id": "ok",
+      "providerID": "mock",
+      "variant": "default"
+     },
      "cost": 0,
      "tokens": {
       "input": 0,
@@ -56,8 +66,8 @@
       }
      },
      "time": {
-      "created": 1000018,
-      "updated": 1000018
+      "created": 1000006,
+      "updated": 1000006
      },
      "title": "tab-C",
      "permissions": [
@@ -75,6 +85,11 @@
      "id": "ses_G",
      "parentID": "ses_C",
      "projectID": "proj_demo",
+     "model": {
+      "id": "ok",
+      "providerID": "mock",
+      "variant": "default"
+     },
      "cost": 0,
      "tokens": {
       "input": 0,
@@ -86,8 +101,8 @@
       }
      },
      "time": {
-      "created": 1000053,
-      "updated": 1000053
+      "created": 1000010,
+      "updated": 1000010
      },
      "title": "tab-G",
      "permissions": [
@@ -112,6 +127,11 @@
     {
      "id": "ses_R",
      "projectID": "proj_demo",
+     "model": {
+      "id": "ok",
+      "providerID": "mock",
+      "variant": "default"
+     },
      "cost": 0,
      "tokens": {
       "input": 0,
@@ -142,6 +162,11 @@
      "id": "ses_C",
      "parentID": "ses_R",
      "projectID": "proj_demo",
+     "model": {
+      "id": "ok",
+      "providerID": "mock",
+      "variant": "default"
+     },
      "cost": 0,
      "tokens": {
       "input": 0,
@@ -153,8 +178,8 @@
       }
      },
      "time": {
-      "created": 1000018,
-      "updated": 1000018
+      "created": 1000006,
+      "updated": 1000006
      },
      "title": "tab-C",
      "permissions": [
@@ -172,6 +197,11 @@
      "id": "ses_G",
      "parentID": "ses_C",
      "projectID": "proj_demo",
+     "model": {
+      "id": "ok",
+      "providerID": "mock",
+      "variant": "default"
+     },
      "cost": 0,
      "tokens": {
       "input": 0,
@@ -183,8 +213,8 @@
       }
      },
      "time": {
-      "created": 1000053,
-      "updated": 1000053
+      "created": 1000010,
+      "updated": 1000010
      },
      "title": "tab-G",
      "permissions": [
@@ -219,6 +249,11 @@
     {
      "id": "ses_R",
      "projectID": "proj_demo",
+     "model": {
+      "id": "ok",
+      "providerID": "mock",
+      "variant": "default"
+     },
      "cost": 0,
      "tokens": {
       "input": 0,
@@ -249,6 +284,11 @@
      "id": "ses_C",
      "parentID": "ses_R",
      "projectID": "proj_demo",
+     "model": {
+      "id": "ok",
+      "providerID": "mock",
+      "variant": "default"
+     },
      "cost": 0,
      "tokens": {
       "input": 0,
@@ -260,8 +300,8 @@
       }
      },
      "time": {
-      "created": 1000018,
-      "updated": 1000018
+      "created": 1000006,
+      "updated": 1000006
      },
      "title": "tab-C",
      "permissions": [
@@ -279,6 +319,11 @@
      "id": "ses_G",
      "parentID": "ses_C",
      "projectID": "proj_demo",
+     "model": {
+      "id": "ok",
+      "providerID": "mock",
+      "variant": "default"
+     },
      "cost": 0,
      "tokens": {
       "input": 0,
@@ -290,8 +335,8 @@
       }
      },
      "time": {
-      "created": 1000053,
-      "updated": 1000053
+      "created": 1000010,
+      "updated": 1000010
      },
      "title": "tab-G",
      "permissions": [
@@ -339,6 +384,11 @@
     {
      "id": "ses_R",
      "projectID": "proj_demo",
+     "model": {
+      "id": "ok",
+      "providerID": "mock",
+      "variant": "default"
+     },
      "cost": 0,
      "tokens": {
       "input": 0,
@@ -369,6 +419,11 @@
      "id": "ses_C",
      "parentID": "ses_R",
      "projectID": "proj_demo",
+     "model": {
+      "id": "ok",
+      "providerID": "mock",
+      "variant": "default"
+     },
      "cost": 0,
      "tokens": {
       "input": 0,
@@ -380,8 +435,8 @@
       }
      },
      "time": {
-      "created": 1000018,
-      "updated": 1000018
+      "created": 1000006,
+      "updated": 1000006
      },
      "title": "tab-C",
      "permissions": [
@@ -399,6 +454,11 @@
      "id": "ses_G",
      "parentID": "ses_C",
      "projectID": "proj_demo",
+     "model": {
+      "id": "ok",
+      "providerID": "mock",
+      "variant": "default"
+     },
      "cost": 0,
      "tokens": {
       "input": 0,
@@ -410,8 +470,8 @@
       }
      },
      "time": {
-      "created": 1000053,
-      "updated": 1000053
+      "created": 1000010,
+      "updated": 1000010
      },
      "title": "tab-G",
      "permissions": [
@@ -449,6 +509,11 @@
     {
      "id": "ses_R",
      "projectID": "proj_demo",
+     "model": {
+      "id": "ok",
+      "providerID": "mock",
+      "variant": "default"
+     },
      "cost": 0,
      "tokens": {
       "input": 0,
@@ -479,6 +544,11 @@
      "id": "ses_C",
      "parentID": "ses_R",
      "projectID": "proj_demo",
+     "model": {
+      "id": "ok",
+      "providerID": "mock",
+      "variant": "default"
+     },
      "cost": 0,
      "tokens": {
       "input": 0,
@@ -490,8 +560,8 @@
       }
      },
      "time": {
-      "created": 1000018,
-      "updated": 1000018
+      "created": 1000006,
+      "updated": 1000006
      },
      "title": "tab-C",
      "permissions": [
@@ -509,6 +579,11 @@
      "id": "ses_G",
      "parentID": "ses_C",
      "projectID": "proj_demo",
+     "model": {
+      "id": "ok",
+      "providerID": "mock",
+      "variant": "default"
+     },
      "cost": 0,
      "tokens": {
       "input": 0,
@@ -520,8 +595,8 @@
       }
      },
      "time": {
-      "created": 1000053,
-      "updated": 1000053
+      "created": 1000010,
+      "updated": 1000010
      },
      "title": "tab-G",
      "permissions": [
@@ -546,6 +621,11 @@
     {
      "id": "ses_OK",
      "projectID": "proj_demo",
+     "model": {
+      "id": "ok",
+      "providerID": "mock",
+      "variant": "default"
+     },
      "cost": 0,
      "tokens": {
       "input": 0,
@@ -557,9 +637,9 @@
       }
      },
      "time": {
-      "created": 1003433,
-      "updated": 1003443,
-      "busy": 1003445
+      "created": 1002089,
+      "updated": 1002104,
+      "busy": 1002108
      },
      "title": "tab-OK",
      "permissions": [
@@ -588,6 +668,11 @@
     {
      "id": "ses_R",
      "projectID": "proj_demo",
+     "model": {
+      "id": "ok",
+      "providerID": "mock",
+      "variant": "default"
+     },
      "cost": 0,
      "tokens": {
       "input": 0,
@@ -618,8 +703,8 @@
      "id": "ses_BAD",
      "projectID": "proj_demo",
      "model": {
-      "id": "nope",
-      "providerID": "nope",
+      "id": "ok",
+      "providerID": "mock",
       "variant": "default"
      },
      "cost": 0,
@@ -634,12 +719,19 @@
      },
      "outcome": "failed",
      "time": {
-      "created": 1001903,
-      "updated": 1001912,
-      "busy": 1001918,
-      "idle": 1001937
+      "created": 1001635,
+      "updated": 1001678,
+      "busy": 1001643,
+      "idle": 1001680
      },
      "title": "tab-BAD",
+     "permissions": [
+      {
+       "action": "*",
+       "resource": "*",
+       "effect": "ask"
+      }
+     ],
      "location": {
       "directory": "/work/demo"
      }
@@ -647,22 +739,27 @@
     {
      "id": "ses_OK",
      "projectID": "proj_demo",
+     "model": {
+      "id": "ok",
+      "providerID": "mock",
+      "variant": "default"
+     },
      "cost": 0,
      "tokens": {
-      "input": 6418,
-      "output": 12,
+      "input": 0,
+      "output": 0,
       "reasoning": 0,
       "cache": {
-       "read": 3840,
+       "read": 0,
        "write": 0
       }
      },
      "outcome": "succeeded",
      "time": {
-      "created": 1003433,
-      "updated": 1007716,
-      "busy": 1003445,
-      "idle": 1007721
+      "created": 1002089,
+      "updated": 1005149,
+      "busy": 1002108,
+      "idle": 1005152
      },
      "title": "tab-OK",
      "permissions": [
@@ -687,23 +784,28 @@
     {
      "id": "ses_OK",
      "projectID": "proj_demo",
+     "model": {
+      "id": "ok",
+      "providerID": "mock",
+      "variant": "default"
+     },
      "cost": 0,
      "tokens": {
-      "input": 6418,
-      "output": 12,
+      "input": 0,
+      "output": 0,
       "reasoning": 0,
       "cache": {
-       "read": 3840,
+       "read": 0,
        "write": 0
       }
      },
      "outcome": "succeeded",
      "time": {
-      "created": 1003433,
-      "updated": 1007716,
-      "busy": 1003445,
-      "idle": 1007721,
-      "viewed": 1007721
+      "created": 1002089,
+      "updated": 1005149,
+      "busy": 1002108,
+      "idle": 1005152,
+      "viewed": 1005152
      },
      "title": "tab-OK",
      "permissions": [
@@ -728,6 +830,11 @@
     {
      "id": "ses_I",
      "projectID": "proj_demo",
+     "model": {
+      "id": "ok",
+      "providerID": "mock",
+      "variant": "default"
+     },
      "cost": 0,
      "tokens": {
       "input": 0,
@@ -739,9 +846,9 @@
       }
      },
      "time": {
-      "created": 1010008,
-      "updated": 1010014,
-      "busy": 1010017
+      "created": 1005855,
+      "updated": 1005886,
+      "busy": 1005867
      },
      "title": "tab-I",
      "permissions": [
@@ -770,6 +877,11 @@
     {
      "id": "ses_I",
      "projectID": "proj_demo",
+     "model": {
+      "id": "ok",
+      "providerID": "mock",
+      "variant": "default"
+     },
      "cost": 0,
      "tokens": {
       "input": 0,
@@ -782,10 +894,10 @@
      },
      "outcome": "interrupted",
      "time": {
-      "created": 1010008,
-      "updated": 1011234,
-      "busy": 1010017,
-      "idle": 1011240
+      "created": 1005855,
+      "updated": 1006916,
+      "busy": 1005867,
+      "idle": 1006917
      },
      "title": "tab-I",
      "permissions": [

@@ -8,11 +8,12 @@ import (
 	"github.com/DachiChang/tmux-opencode-status/internal/contract"
 )
 
-// Pane facts from real tmux next-3.9 + opencode v2.3.0: a pane hosts a TUI client when its foreground command is opencode
-// and it is on the alternate screen. mini, run, serve, and a plain shell are excluded; the `session list` pager is an
-// accepted false positive (ADR-0006).
+// Recorded pane facts (docs/contracts/opencode.md): a pane hosts a TUI client when its foreground command is opencode
+// and it is on the alternate screen. mini, run, serve, the pickers, and commands that exit are excluded; the `session list`
+// pager is an accepted false positive (ADR-0006), and OTUI_USE_ALTERNATE_SCREEN=0 keeps a TUI on the main screen, so it is
+// not detected.
 func TestRecordedTmuxPaneFacts(t *testing.T) {
-	raw, err := os.ReadFile("../../testdata/opencode-2.3.0/panes.json")
+	raw, err := os.ReadFile("../../testdata/opencode/panes.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -34,16 +35,46 @@ func TestRecordedTmuxPaneFacts(t *testing.T) {
 			want bool
 		}{
 			{"tui", true},
-			{"tuidir", true},
-			{"tuisess", true},
-			{"tuispace", true},
-			{"standalone", true},
-			{"sessls", true},
+			{"tui-c", true},
+			{"tui-s", true},
+			{"tui-auto", true},
+			{"tui-standalone", true},
+			{"tui-dot", true},
+			{"tui-dir", true},
+			{"tui-reldir", true},
+			{"tui-symlink", true},
+			{"tui-cd-symlink", true},
+			{"tui-logs", true},
+			{"tui-prompt", true},
+			{"tui-server", true},
+			{"tui-alt-off", false},
 			{"mini", false},
 			{"run", false},
 			{"serve", false},
-			{"idle", false},
-			{"zsh", false},
+			{"acp", false},
+			{"wizard", false},
+			{"auth-login", false},
+			{"auth-logout", false},
+			{"auth-switch", false},
+			{"mcp-auth", false},
+			{"session-export", false},
+			{"session-list", true},
+			{"models", false},
+			{"stats", false},
+			{"pair", false},
+			{"service-status", false},
+			{"machine-list", false},
+			{"plugin-list", false},
+			{"api-info", false},
+			{"help", false},
+			{"version", false},
+			{"completions", false},
+			{"bogus", false},
+			{"nodir", false},
+			{"shell", false},
+		}
+		if len(cases) != len(panes) {
+			t.Fatalf("cases cover %d panes, fixture has %d", len(cases), len(panes))
 		}
 		for _, c := range cases {
 			t.Run(c.name, func(t *testing.T) {

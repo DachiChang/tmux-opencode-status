@@ -1,0 +1,306 @@
+[
+ {
+  "name": "tui",
+  "command": "opencode",
+  "paneCurrentCommand": "opencode",
+  "alternateOn": true,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "tui-c",
+  "command": "opencode -c",
+  "paneCurrentCommand": "opencode",
+  "alternateOn": true,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "tui-s",
+  "command": "opencode -s <session>",
+  "paneCurrentCommand": "opencode",
+  "alternateOn": true,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "tui-auto",
+  "command": "opencode --auto",
+  "paneCurrentCommand": "opencode",
+  "alternateOn": true,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "tui-standalone",
+  "command": "opencode --standalone",
+  "paneCurrentCommand": "opencode",
+  "alternateOn": true,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "tui-dot",
+  "command": "opencode .",
+  "paneCurrentCommand": "opencode",
+  "alternateOn": true,
+  "paneCurrentPath": "/work/dir with space",
+  "foregroundCwd": "/work/dir with space"
+ },
+ {
+  "name": "tui-dir",
+  "command": "opencode /work/proj2",
+  "paneCurrentCommand": "opencode",
+  "alternateOn": true,
+  "paneCurrentPath": "/work/proj2",
+  "foregroundCwd": "/work/proj2"
+ },
+ {
+  "name": "tui-reldir",
+  "command": "opencode 'dir with space'",
+  "paneCurrentCommand": "opencode",
+  "alternateOn": true,
+  "paneCurrentPath": "/work/dir with space",
+  "foregroundCwd": "/work/dir with space"
+ },
+ {
+  "name": "tui-symlink",
+  "command": "opencode link",
+  "paneCurrentCommand": "opencode",
+  "alternateOn": true,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "tui-cd-symlink",
+  "command": "cd link && opencode",
+  "paneCurrentCommand": "opencode",
+  "alternateOn": true,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "tui-logs",
+  "command": "opencode --print-logs",
+  "paneCurrentCommand": "opencode",
+  "alternateOn": true,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "tui-prompt",
+  "command": "opencode --prompt hello",
+  "paneCurrentCommand": "opencode",
+  "alternateOn": true,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "tui-server",
+  "command": "opencode --server <service url>",
+  "paneCurrentCommand": "opencode",
+  "alternateOn": true,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "tui-alt-off",
+  "command": "OTUI_USE_ALTERNATE_SCREEN=0 opencode",
+  "paneCurrentCommand": "opencode",
+  "alternateOn": false,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "mini",
+  "command": "opencode mini",
+  "paneCurrentCommand": "opencode",
+  "alternateOn": false,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "run",
+  "command": "opencode run SLOW",
+  "paneCurrentCommand": "opencode",
+  "alternateOn": false,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "serve",
+  "command": "opencode serve --hostname 127.0.0.1 --port <port>",
+  "paneCurrentCommand": "opencode",
+  "alternateOn": false,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "acp",
+  "command": "opencode acp",
+  "paneCurrentCommand": "opencode",
+  "alternateOn": false,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "wizard",
+  "command": "opencode --wizard",
+  "paneCurrentCommand": "opencode",
+  "alternateOn": false,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "auth-login",
+  "command": "opencode auth login",
+  "paneCurrentCommand": "opencode",
+  "alternateOn": false,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "auth-logout",
+  "command": "opencode auth logout",
+  "paneCurrentCommand": "zsh",
+  "alternateOn": false,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "auth-switch",
+  "command": "opencode auth switch",
+  "paneCurrentCommand": "zsh",
+  "alternateOn": false,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "mcp-auth",
+  "command": "opencode mcp auth",
+  "paneCurrentCommand": "zsh",
+  "alternateOn": false,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "session-export",
+  "command": "opencode session export",
+  "paneCurrentCommand": "opencode",
+  "alternateOn": false,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "session-list",
+  "command": "opencode session list",
+  "paneCurrentCommand": "opencode",
+  "alternateOn": true,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "models",
+  "command": "opencode models",
+  "paneCurrentCommand": "zsh",
+  "alternateOn": false,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "stats",
+  "command": "opencode stats",
+  "paneCurrentCommand": "zsh",
+  "alternateOn": false,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "pair",
+  "command": "opencode pair",
+  "paneCurrentCommand": "zsh",
+  "alternateOn": false,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "service-status",
+  "command": "opencode service status",
+  "paneCurrentCommand": "zsh",
+  "alternateOn": false,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "machine-list",
+  "command": "opencode machine list",
+  "paneCurrentCommand": "zsh",
+  "alternateOn": false,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "plugin-list",
+  "command": "opencode plugin list",
+  "paneCurrentCommand": "zsh",
+  "alternateOn": false,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "api-info",
+  "command": "opencode api GET /api/info",
+  "paneCurrentCommand": "zsh",
+  "alternateOn": false,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "help",
+  "command": "opencode --help",
+  "paneCurrentCommand": "zsh",
+  "alternateOn": false,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "version",
+  "command": "opencode --version",
+  "paneCurrentCommand": "zsh",
+  "alternateOn": false,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "completions",
+  "command": "opencode --completions zsh",
+  "paneCurrentCommand": "zsh",
+  "alternateOn": false,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "bogus",
+  "command": "opencode --bogus",
+  "paneCurrentCommand": "zsh",
+  "alternateOn": false,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "nodir",
+  "command": "opencode /nonexistent/dir",
+  "paneCurrentCommand": "zsh",
+  "alternateOn": false,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "shell",
+  "command": "true",
+  "paneCurrentCommand": "zsh",
+  "alternateOn": false,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ }
+]
