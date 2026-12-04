@@ -3,8 +3,8 @@
 
 Usage: deidentify.py <scenario.json> <scenario.sse> <bootstrap.json> <output-dir>
 
-- Replace session, permission, form, event, and inbox IDs with stable synthetic
-  IDs. Use role names for named sessions (for example, ses_R).
+- Replace session, permission, form, event, inbox, and event stream IDs with
+  stable synthetic IDs. Use role names for named sessions (for example, ses_R).
 - Replace directories with /work/demo and project IDs with proj_demo.
 - Replace titles with tab-<role>, form-title, or field. Replace free text such
   as inbox payload text and permission resources with <redacted>.
@@ -13,7 +13,7 @@ Usage: deidentify.py <scenario.json> <scenario.sse> <bootstrap.json> <output-dir
   session ID pattern become ses_UNMAPPED, which fixture tests reject.
 
 Do not commit raw recordings containing real IDs. See the recording workflow
-in docs/contracts/opencode-2.4.1.md.
+in docs/contracts/opencode.md.
 """
 import json, os, re, sys
 
@@ -93,6 +93,8 @@ def clean(o):
                 r[k] = gen('evt', v)
             elif k == 'inboxID':
                 r[k] = gen('msg', v)
+            elif k == 'stream' and isinstance(v, str):
+                r[k] = gen('stream', v)
             elif k == 'projectID':
                 r[k] = 'proj_demo'
             elif k == 'directory':

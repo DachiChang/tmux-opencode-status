@@ -1,5 +1,5 @@
 // Package ocsrc is a read-only client for the local shared OpenCode service: service discovery, authentication, REST (GET only) and SSE.
-// The contract is in docs/contracts/opencode-2.4.1.md. Strictly read-only: it calls no write endpoints (including mark-as-read),
+// The contract is in docs/contracts/opencode.md. Strictly read-only: it calls no write endpoints (including mark-as-read),
 // never starts or restarts the service; credentials are used only in the Authorization header and never appear in error messages.
 package ocsrc
 

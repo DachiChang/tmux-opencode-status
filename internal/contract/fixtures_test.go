@@ -14,7 +14,7 @@ func TestFixturesAreDeidentified(t *testing.T) {
 	realSession := regexp.MustCompile(`ses_[A-Za-z0-9]{20,}`)
 	realEvent := regexp.MustCompile(`(evt|per|frm|msg|prj|sh)_[0-9a-f]{6,}[A-Za-z0-9]{6,}`)
 	forbidden := []string{"/Users/", "/home/", "/private/var", "dachichang", "password", "Bearer ", "Authorization", "sk-", "UNMAPPED"}
-	files, err := filepath.Glob("../../testdata/opencode-2.3.0/*")
+	files, err := filepath.Glob("../../testdata/opencode/*")
 	if err != nil || len(files) == 0 {
 		t.Fatalf("fixtures not found: %v", err)
 	}

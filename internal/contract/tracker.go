@@ -2,7 +2,7 @@ package contract
 
 // Tracker maintains tab status using "snapshot as baseline, events as increments".
 //
-// Key points of the contract (all from v2.3.0 observation / official docs):
+// Key points of the contract (from observation and source; see docs/contracts/opencode.md):
 //   - /api/event is volatile: events during a disconnect are not replayed, so server.connected (the first
 //     event of every connection) must trigger a full reread, and the state counts as unsynced meanwhile.
 //   - When events and snapshots interleave, events are newer: a session that received events after the read began is not overwritten by the snapshot.

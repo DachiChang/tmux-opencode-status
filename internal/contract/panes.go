@@ -1,4 +1,4 @@
-// Package contract follows the observed contract of OpenCode v2.3.0 / tmux next-3.9 and
+// Package contract follows the observed OpenCode / tmux contract (docs/contracts/opencode.md) and
 // provides decision functions that later implementation can reuse directly; it is also the entry point for contract regression tests.
 package contract
 

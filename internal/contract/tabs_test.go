@@ -10,7 +10,7 @@ import (
 
 func fixture(t *testing.T, name string) []byte {
 	t.Helper()
-	raw, err := os.ReadFile("../../testdata/opencode-2.3.0/" + name)
+	raw, err := os.ReadFile("../../testdata/opencode/" + name)
 	if err != nil {
 		t.Fatal(err)
 	}

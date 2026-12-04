@@ -1,5 +1,5 @@
 // Package fakeoc is a controlled fake OpenCode service (httptest + SSE) for tests only.
-// It serves the read-only endpoints and /api/event from the v2.3.0 fixtures (testdata/opencode-2.3.0/)
+// It serves the read-only endpoints and /api/event in the shapes of the recorded fixtures (testdata/opencode/)
 // and records every request it receives, so tests can assert that no write API was ever called.
 package fakeoc
 
@@ -22,7 +22,7 @@ const (
 	User     = "opencode"
 	Password = "fake-secret"
 	PID      = 4242
-	Version  = "2.3.0"
+	Version  = "2.4.4"
 )
 
 // Valid types, same as the contract document; an unknown type returns 400 (reproducing observed behavior).

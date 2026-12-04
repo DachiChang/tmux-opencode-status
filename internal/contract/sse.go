@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// Event types (GET /api/event, observed on v2.3.0).
+// Event types (GET /api/event).
 const (
 	EventServerConnected = "server.connected"
 )
