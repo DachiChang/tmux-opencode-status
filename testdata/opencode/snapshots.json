@@ -66,8 +66,8 @@
       }
      },
      "time": {
-      "created": 1000006,
-      "updated": 1000006
+      "created": 1000003,
+      "updated": 1000003
      },
      "title": "tab-C",
      "permissions": [
@@ -101,8 +101,8 @@
       }
      },
      "time": {
-      "created": 1000010,
-      "updated": 1000010
+      "created": 1000005,
+      "updated": 1000005
      },
      "title": "tab-G",
      "permissions": [
@@ -178,8 +178,8 @@
       }
      },
      "time": {
-      "created": 1000006,
-      "updated": 1000006
+      "created": 1000003,
+      "updated": 1000003
      },
      "title": "tab-C",
      "permissions": [
@@ -213,8 +213,8 @@
       }
      },
      "time": {
-      "created": 1000010,
-      "updated": 1000010
+      "created": 1000005,
+      "updated": 1000005
      },
      "title": "tab-G",
      "permissions": [
@@ -300,8 +300,8 @@
       }
      },
      "time": {
-      "created": 1000006,
-      "updated": 1000006
+      "created": 1000003,
+      "updated": 1000003
      },
      "title": "tab-C",
      "permissions": [
@@ -335,8 +335,8 @@
       }
      },
      "time": {
-      "created": 1000010,
-      "updated": 1000010
+      "created": 1000005,
+      "updated": 1000005
      },
      "title": "tab-G",
      "permissions": [
@@ -435,8 +435,8 @@
       }
      },
      "time": {
-      "created": 1000006,
-      "updated": 1000006
+      "created": 1000003,
+      "updated": 1000003
      },
      "title": "tab-C",
      "permissions": [
@@ -470,8 +470,8 @@
       }
      },
      "time": {
-      "created": 1000010,
-      "updated": 1000010
+      "created": 1000005,
+      "updated": 1000005
      },
      "title": "tab-G",
      "permissions": [
@@ -560,8 +560,8 @@
       }
      },
      "time": {
-      "created": 1000006,
-      "updated": 1000006
+      "created": 1000003,
+      "updated": 1000003
      },
      "title": "tab-C",
      "permissions": [
@@ -595,8 +595,8 @@
       }
      },
      "time": {
-      "created": 1000010,
-      "updated": 1000010
+      "created": 1000005,
+      "updated": 1000005
      },
      "title": "tab-G",
      "permissions": [
@@ -637,9 +637,9 @@
       }
      },
      "time": {
-      "created": 1002089,
-      "updated": 1002104,
-      "busy": 1002108
+      "created": 1002656,
+      "updated": 1002686,
+      "busy": 1002665
      },
      "title": "tab-OK",
      "permissions": [
@@ -719,10 +719,10 @@
      },
      "outcome": "failed",
      "time": {
-      "created": 1001635,
-      "updated": 1001678,
-      "busy": 1001643,
-      "idle": 1001680
+      "created": 1002180,
+      "updated": 1002204,
+      "busy": 1002184,
+      "idle": 1002206
      },
      "title": "tab-BAD",
      "permissions": [
@@ -746,8 +746,8 @@
      },
      "cost": 0,
      "tokens": {
-      "input": 0,
-      "output": 0,
+      "input": 1,
+      "output": 1,
       "reasoning": 0,
       "cache": {
        "read": 0,
@@ -756,10 +756,10 @@
      },
      "outcome": "succeeded",
      "time": {
-      "created": 1002089,
-      "updated": 1005149,
-      "busy": 1002108,
-      "idle": 1005152
+      "created": 1002656,
+      "updated": 1005694,
+      "busy": 1002665,
+      "idle": 1005702
      },
      "title": "tab-OK",
      "permissions": [
@@ -791,8 +791,8 @@
      },
      "cost": 0,
      "tokens": {
-      "input": 0,
-      "output": 0,
+      "input": 1,
+      "output": 1,
       "reasoning": 0,
       "cache": {
        "read": 0,
@@ -801,11 +801,11 @@
      },
      "outcome": "succeeded",
      "time": {
-      "created": 1002089,
-      "updated": 1005149,
-      "busy": 1002108,
-      "idle": 1005152,
-      "viewed": 1005152
+      "created": 1002656,
+      "updated": 1005694,
+      "busy": 1002665,
+      "idle": 1005702,
+      "viewed": 1005702
      },
      "title": "tab-OK",
      "permissions": [
@@ -846,9 +846,9 @@
       }
      },
      "time": {
-      "created": 1005855,
-      "updated": 1005886,
-      "busy": 1005867
+      "created": 1006581,
+      "updated": 1006625,
+      "busy": 1006591
      },
      "title": "tab-I",
      "permissions": [
@@ -894,10 +894,10 @@
      },
      "outcome": "interrupted",
      "time": {
-      "created": 1005855,
-      "updated": 1006916,
-      "busy": 1005867,
-      "idle": 1006917
+      "created": 1006581,
+      "updated": 1008035,
+      "busy": 1006591,
+      "idle": 1008036
      },
      "title": "tab-I",
      "permissions": [

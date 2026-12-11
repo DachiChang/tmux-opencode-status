@@ -96,8 +96,24 @@
   "foregroundCwd": "/work/proj"
  },
  {
+  "name": "tui-prompt-short",
+  "command": "opencode -p hello",
+  "paneCurrentCommand": "opencode",
+  "alternateOn": true,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
   "name": "tui-server",
   "command": "opencode --server <service url>",
+  "paneCurrentCommand": "opencode",
+  "alternateOn": true,
+  "paneCurrentPath": "/work/proj",
+  "foregroundCwd": "/work/proj"
+ },
+ {
+  "name": "tui-server-host",
+  "command": "opencode --server <loopback host:port>",
   "paneCurrentCommand": "opencode",
   "alternateOn": true,
   "paneCurrentPath": "/work/proj",
