@@ -1,14 +1,8 @@
 # OpenCode integration contract
 
-This document records the OpenCode and tmux behavior the plugin relies on, verified against **OpenCode 2.5.1** and tmux `next-3.9`, and the limits of that verification. It is not a compatibility guarantee for other versions or platforms.
+This document records the OpenCode and tmux behavior the plugin relies on. The OpenCode version it was last verified against is in [`testdata/opencode/BASELINE`](../../testdata/opencode/BASELINE); tmux is the local `next-3.9` build with native side-status. It is not a compatibility guarantee for other versions or platforms.
 
-Each claim names the compatibility-suite check that verifies it, for example `API-03`. The suite lives in [`test/compat/`](../../test/compat/) and runs with [`scripts/compat.sh`](../../scripts/compat.sh); see [Rechecking a release](#rechecking-a-release).
-
-## Verification baseline
-
-- **Suite run:** `scripts/compat.sh --record 2.5.1` passed every check with the `opencode-darwin-arm64` release asset of v2.5.1 (verified against the digest GitHub records), tmux `next-3.9` (Homebrew HEAD `05109d9`) on macOS arm64, and the plugin at 0.5.0. A full run took 5 m 50 s.
-- **Sandbox:** temporary home, XDG and runtime directories; a real OpenCode shared service on a free loopback port; real TUI clients in an isolated tmux server; real tmux clients of different sizes attached from a second isolated server; a loopback OpenAI-compatible mock provider. No real login, remote machine, or external model was used.
-- **Regression fixtures:** [`testdata/opencode/`](../../testdata/opencode/) was recorded by the same run and de-identified; [`BASELINE`](../../testdata/opencode/BASELINE) names the version. `tabs.json` is a 2.4.4 recording of the same format.
+Each claim names the compatibility-suite check that verifies it, for example `API-03`. The suite lives in [`test/compat/`](../../test/compat/) and runs with [`scripts/compat.sh`](../../scripts/compat.sh); see [Rechecking a release](#rechecking-a-release). It runs the plugin against a real OpenCode release in a sandbox: temporary home, XDG and runtime directories, a real shared service on a free loopback port, real TUI clients in an isolated tmux server, real tmux clients of different sizes attached from a second isolated server, and a loopback OpenAI-compatible mock provider. The regression fixtures in [`testdata/opencode/`](../../testdata/opencode/) come from the last passing run, de-identified; `tabs.json` is an earlier recording of the same format.
 
 The plugin only reads local state and uses GET requests. It never starts or restarts OpenCode, marks a session as viewed, or changes a session. Tests that generate writes must use a separate service and synthetic data. Do not record or publish credentials, real session IDs, user paths, prompts, or raw authorization headers.
 
@@ -75,42 +69,37 @@ Read the discovery file again on reconnect; do not cache the identity or credent
 
 The plugin sets `side-status`, `side-status-width`, and a `side-status-format` that draws the published layout (`SS-01`), and binds `MouseDown1SideStatus` for click-to-jump (`SS-02`); stopping restores tmux's defaults (`SS-05`). Each attached client drew the same published layout, with the summary on the first row (`SS-03`); a 6-row client lost the bottom rows while its summary still counted the hidden tabs ([ADR-0003](../adr/0003-single-layout.md)). Clicking a group jumped the client to its TUI pane in another session, and clicking a non-group row did nothing (`SS-04`).
 
-| Situation | Check | Target | Measured |
-| --- | --- | --- | --- |
-| Status changes (permission, form, run start, failure, interruption, viewed, rename) | `E2E-01` | 1 s | 0.09–0.15 s over 13 |
-| One change on three attached clients | `E2E-04` | 1 s | 0.11–0.12 s |
-| Tab added, tab closed, deleted session removed, mode switch | `E2E-02`, `E2E-03` | 1 s | 0.12–0.29 s |
-| TUI start in an existing shell, terminal titles on (from the alternate screen) | `E2E-05` | 1 s | 0.15–0.23 s over 11 |
-| TUI exit in an existing shell, terminal titles on (from leaving the alternate screen) | `E2E-05` | 1 s | 0.12–0.15 s over 11 |
-| TUI start or exit with titles off (`allow-set-title off`) | `SL-02` | 10 s | 1.49–3.82 s |
-| Pane killed | `E2E-06` | 10 s | 0.16 s |
-| TUI killed with `SIGKILL`, shell left on the alternate screen | `E2E-06` | 10 s | 1.60 s |
-| Plugin started with existing approvals | `E2E-07` | 5 s | 0.26 s |
-| Reconnect after `opencode service restart` | `E2E-08` | 10 s | 3.20 s |
-| Service `SIGTERM` to the unknown state | `E2E-09` | 5 s | 0.12 s |
-| Silent stream (`SIGSTOP` of the service) to the unknown state | `SL-01` | 50 s | 45.0 s |
-| Recovery after `SIGCONT` | `SL-01` | 10 s | 3.02 s |
+| Situation | Check | Target |
+| --- | --- | --- |
+| Status changes (permission, form, run start, failure, interruption, viewed, rename) | `E2E-01` | 1 s |
+| One change on three attached clients | `E2E-04` | 1 s |
+| Tab added, tab closed, deleted session removed, mode switch | `E2E-02`, `E2E-03` | 1 s |
+| TUI start in an existing shell, terminal titles on (from the alternate screen) | `E2E-05` | 1 s |
+| TUI exit in an existing shell, terminal titles on (from leaving the alternate screen) | `E2E-05` | 1 s |
+| TUI start or exit with titles off (`allow-set-title off`) | `SL-02` | 10 s |
+| Pane killed | `E2E-06` | 10 s |
+| TUI killed with `SIGKILL`, shell left on the alternate screen | `E2E-06` | 10 s |
+| Plugin started with existing approvals | `E2E-07` | 5 s |
+| Reconnect after `opencode service restart` | `E2E-08` | 10 s |
+| Service `SIGTERM` to the unknown state | `E2E-09` | 5 s |
+| Silent stream (`SIGSTOP` of the service) to the unknown state | `SL-01` | 50 s |
+| Recovery after `SIGCONT` | `SL-01` | 10 s |
 
-The silence timeout counts 45 s from the last data and heartbeats arrive every 15 s, so the silent-stream time falls between 30 and 45 s; the target adds 5 s to react. While idle for 60 s, the daemon made only read-only tmux calls and used well under 1 s of CPU (`E2E-10`).
+The silence timeout counts 45 s from the last data and heartbeats arrive every 15 s, so a silent stream turns into the unknown state 30 to 45 s after it stops; the target adds 5 s to react. While idle for 60 s, the daemon makes only read-only tmux calls and uses under 1 s of CPU (`E2E-10`).
 
 ## Rechecking a release
 
-When OpenCode or tmux releases a new version, run the compatibility suite. It downloads the requested OpenCode release into a temporary sandbox, uses the local tmux, runs every check in order, removes the sandbox, and writes a report to `test/compat/out/` (ignored by git).
+When OpenCode or tmux releases a new version, run the compatibility suite from the repository root. Unit tests (`go test ./...`) are separate and do not run here.
 
 ```sh
-scripts/compat.sh 2.6.0            # check a new OpenCode release (default: testdata/opencode/BASELINE)
-scripts/compat.sh --short 2.6.0    # skip the slow checks (about 2.5 min instead of 6)
-scripts/compat.sh --all 2.6.0      # also run the regular tests first
-TOS_OPENCODE_BIN=/path/to/opencode scripts/compat.sh   # check a local binary
-TOS_TMUX_BIN=/path/to/tmux scripts/compat.sh           # check another tmux build
+scripts/compat.sh 2.6.0    # an OpenCode release; without a version it checks BASELINE again (for example after a tmux upgrade)
 ```
 
-Do not run other heavy work at the same time: the suite measures latency. Each check ends as **PASS**, **FAIL** (the behavior the plugin relies on broke), **HARNESS ERROR** (the suite could not drive OpenCode or tmux, for example a changed keybinding or configuration format; the contract was not evaluated), or **SKIP** (short mode).
+The suite keeps the release binary at the repository root as `opencode-<version>` (downloaded when missing, then reused) and asks afterwards whether to delete it. It uses the tmux on `PATH`, runs every check in order (about 6 minutes), and removes its sandbox. Do not run other heavy work at the same time: it measures latency. Each check ends as **PASS**, **FAIL** (behavior the plugin relies on broke), or **HARNESS ERROR** (the suite could not drive OpenCode or tmux, for example after a keybinding or configuration format changed; the contract was not evaluated).
 
-1. **All PASS:** run `scripts/compat.sh --record <version>`. It rewrites the fixtures and `BASELINE` from the run and checks them with the contract tests. Update the version, baseline, and timing table in this document, then commit.
-2. **FAIL:** read the report's expected and actual values, then look into the OpenCode or tmux source to find the cause. Fix the plugin, release it, and rerun the suite.
-3. **HARNESS ERROR:** fix the suite (for example the mock provider configuration or a TUI keybinding) and rerun.
+- **Every check passes:** `testdata/opencode/` now holds the fixtures recorded by the run and `BASELINE` names the version. Review `git diff` and commit.
+- **Otherwise:** the fixtures and `BASELINE` stay unchanged. Read the expected and actual values the suite prints, look into the OpenCode or tmux source for the cause, fix the plugin (or the suite, for a harness error), and run it again.
 
-The sandbox gives the service a free port and binds it to `127.0.0.1`, so it never collides with a user's service on the channel's default port (`latest` uses 49374). Sessions created through the API have no permission rules, so the suite creates them with `{"action": "*", "resource": "*", "effect": "ask"}` to get pending requests. A session's first run also asks the model for a title; the mock provider rejects title requests so the recorded event stream keeps its numbering.
+The sandbox gives the service a free port bound to `127.0.0.1`, so it never collides with a user's service on the channel's default port (`latest` uses 49374). Sessions created through the API have no permission rules, so the suite creates them with `{"action": "*", "resource": "*", "effect": "ask"}` to get pending requests. A session's first run also asks the model for a title; the mock provider rejects title requests so the recorded event stream keeps its numbering.
 
 Not covered by the suite: platforms other than macOS; tmux builds other than the local one; external editors opened from the TUI (whether the pane stays a TUI client depends on the editor using the alternate screen); `tabs.mode=off` and its `HERDR_ENV` / `HC_TERMINAL_ID` overrides; a discovery URL with host `0.0.0.0` from a real service; the `auth logout`, `auth switch`, and `mcp auth` pickers with saved credentials or MCP servers (they exit in the empty sandbox); `machine` subcommands with machines enabled; remote and paired machines; and real model providers.

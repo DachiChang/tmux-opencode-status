@@ -8,7 +8,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -25,31 +24,24 @@ var (
 func TestMain(m *testing.M) {
 	cfg, err := loadConfig()
 	if err == nil {
-		fmt.Fprintf(os.Stderr, "compat: preparing the sandbox (OpenCode %s, %s)\n", or(cfg.OpencodeBin, cfg.OpencodeVersion), cfg.TmuxBin)
+		fmt.Fprintf(os.Stderr, "compat: OpenCode %s with %s\n", cfg.OpencodeVersion, cfg.TmuxBin)
 		h, err = setup(cfg, report)
 	}
 	setupErr = err
 	if h != nil {
 		report.Header = []string{
-			"OpenCode: " + h.ocVersion + " (" + or(cfg.OpencodeBin, "release download") + ")",
-			"tmux: " + h.tmuxVersion + " (" + cfg.TmuxBin + ")",
-			"Plugin: " + h.pluginV + ", commit " + h.pluginCommit,
-			fmt.Sprintf("Mode: %s%s", map[bool]string{true: "short", false: "full"}[cfg.Short], map[bool]string{true: ", recording fixtures", false: ""}[cfg.Record]),
-			"Sandbox: " + h.root + map[bool]string{true: " (kept)", false: " (removed)"}[cfg.Keep],
+			"OpenCode " + or(h.ocVersion, cfg.OpencodeVersion) + ", " + h.tmuxVersion + ", plugin " + h.pluginV + " (" + h.pluginCommit + ")",
 		}
 	}
 	code := m.Run()
 	if h != nil {
 		h.cleanup()
 	}
-	name := "setup-error"
-	if h != nil {
-		name = "opencode-" + h.ocVersion + "_" + regexp.MustCompile(`[^A-Za-z0-9.-]+`).ReplaceAllString(h.tmuxVersion, "-")
-	}
-	p, err := report.write(filepath.Join(cfg.RepoRoot, "test", "compat", "out"), name)
-	fmt.Fprintf(os.Stderr, "\n%s\n", report.Summary())
-	if err == nil {
-		fmt.Fprintf(os.Stderr, "Report: %s\n", p)
+	fmt.Fprint(os.Stderr, report.Summary())
+	if report.Passed() {
+		fmt.Fprintf(os.Stderr, "Every check passed: testdata/opencode/ now holds the %s fixtures and BASELINE. Review `git diff` and commit.\n", cfg.OpencodeVersion)
+	} else {
+		fmt.Fprintln(os.Stderr, "Fixtures and BASELINE were left unchanged.")
 	}
 	os.Exit(code)
 }
@@ -61,8 +53,8 @@ func or(a, b string) string {
 	return b
 }
 
-// TestCompat runs every layer in order against one sandbox. Later layers rely on state from earlier ones only
-// through the sandbox (service, tmux server, daemon), never through shared variables, except the fixtures recorded in L3.
+// TestCompat runs every layer in order against one sandbox. When every check passes, it rewrites the fixtures and
+// BASELINE from this run.
 func TestCompat(t *testing.T) {
 	if setupErr != nil {
 		report.add(&Result{ID: "H-00", Title: "sandbox setup", Status: Harness, Details: []string{setupErr.Error()}})
@@ -74,7 +66,6 @@ func TestCompat(t *testing.T) {
 	}
 	t.Run("L2", func(t *testing.T) { h.layerAPI(t) })
 	t.Run("L3", func(t *testing.T) { h.layerScenario(t) })
-	ok := true
 	h.check(t, "H-02", "tmux server and plugin daemon start", func(c *C) {
 		if err := h.startTmux(); err != nil {
 			c.Harnessf("%v", err)
@@ -86,20 +77,15 @@ func TestCompat(t *testing.T) {
 			c.Fatalf("%v", err)
 		}
 	})
-	for _, r := range report.Results {
-		if r.ID == "H-02" && r.Status != Pass {
-			ok = false
-		}
-	}
-	if !ok {
+	if report.Results[len(report.Results)-1].Status != Pass {
 		return
 	}
 	t.Run("L4", func(t *testing.T) { h.layerTUI(t) })
 	t.Run("SS", func(t *testing.T) { h.layerSideStatus(t) })
 	t.Run("L5", func(t *testing.T) { h.layerPlugin(t) })
 	t.Run("L6", func(t *testing.T) { h.layerSlow(t) })
-	if h.cfg.Record {
-		h.check(t, "R-01", "recorded fixtures pass the contract tests", h.verifyRecorded)
+	if report.Passed() {
+		h.check(t, "BASE-01", "update the fixtures and BASELINE", h.updateBaseline)
 	}
 }
 
@@ -123,7 +109,6 @@ func (h *H) preflight(c *C) {
 	if _, err := (ocsrc.Source{Path: h.discoveryPath()}).Dial(ctx); err != nil {
 		c.Fatalf("the plugin's client cannot connect to the sandbox service: %v", err)
 	}
-	c.Logf("service %s, pid %d, mock provider on port %d", d.URL, d.PID, h.mockPort)
 }
 
 // paneSanity checks that a shell in the observed server runs the sandbox opencode.
@@ -147,13 +132,45 @@ func (h *H) paneSanity() error {
 	return nil
 }
 
-// verifyRecorded runs the contract tests against the fixtures this run wrote.
-func (h *H) verifyRecorded(c *C) {
-	cmd := exec.Command("go", "test", "-count=1", "./internal/contract/")
-	cmd.Dir = h.cfg.RepoRoot
-	out, err := cmd.CombinedOutput()
-	if err != nil {
-		c.Fatalf("go test ./internal/contract with the recorded fixtures: %v\n%s", err, out)
+// fixtureFiles are the files of testdata/opencode/ a passing run rewrites.
+var fixtureFiles = []string{"snapshots.json", "events.sse", "bootstrap.json", "panes.json", "BASELINE"}
+
+// updateBaseline writes the de-identified recordings of this run and BASELINE, then runs the contract tests on
+// them. If those fail, the previous files are restored.
+func (h *H) updateBaseline(c *C) {
+	dir := filepath.Join(h.cfg.RepoRoot, "testdata", "opencode")
+	saved := map[string][]byte{}
+	for _, f := range fixtureFiles {
+		b, err := os.ReadFile(filepath.Join(dir, f))
+		if err != nil {
+			c.Harnessf("back up %s: %v", f, err)
+		}
+		saved[f] = b
 	}
-	c.Logf("%s", strings.TrimSpace(string(out)))
+	restore := func() {
+		for f, b := range saved {
+			_ = os.WriteFile(filepath.Join(dir, f), b, 0o644)
+		}
+	}
+	raw := filepath.Join(h.root, "raw")
+	cmd := exec.Command("python3", filepath.Join(h.cfg.RepoRoot, "scripts", "contract", "deidentify.py"),
+		filepath.Join(raw, "scenario.json"), filepath.Join(raw, "scenario.sse"), filepath.Join(raw, "bootstrap.json"), dir)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		restore()
+		c.Harnessf("deidentify.py: %v\n%s", err, out)
+	}
+	if err := h.writePanes(h.paneFacts, dir); err != nil {
+		restore()
+		c.Harnessf("panes.json: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "BASELINE"), []byte(h.ocVersion+"\n"), 0o644); err != nil {
+		restore()
+		c.Harnessf("BASELINE: %v", err)
+	}
+	test := exec.Command("go", "test", "-count=1", "./internal/contract/")
+	test.Dir = h.cfg.RepoRoot
+	if out, err := test.CombinedOutput(); err != nil {
+		restore()
+		c.Fatalf("the contract tests fail with this run's fixtures, so the previous ones were restored: %v\n%s", err, out)
+	}
 }

@@ -1,33 +1,32 @@
 #!/usr/bin/env bash
-# Run the compatibility suite (test/compat) against an OpenCode release and the local tmux.
+# Check that the plugin works with an OpenCode release and the local tmux (test/compat).
 #
-# Usage: scripts/compat.sh [--all] [--short] [--record] [--keep] [<opencode-version>]
-#   <opencode-version>  release to download and test (default: testdata/opencode/BASELINE)
-#   --all     also run the regular tests (go test ./...) first
-#   --short   skip the slow checks (silent stream, titles off, idle daemon, heartbeat interval)
-#   --record  rewrite the regression fixtures and BASELINE from this run
-#   --keep    keep the sandbox directory for debugging
-# Environment: TOS_OPENCODE_BIN (test a local binary instead), TOS_TMUX_BIN (default: tmux on PATH).
-# The report is written to test/compat/out/. Do not run other heavy work at the same time: the suite measures latency.
+# Usage: scripts/compat.sh [<opencode-version>]   (default: testdata/opencode/BASELINE)
+#
+# The release binary is kept at the repository root as opencode-<version> and reused; the script asks whether to
+# delete it afterwards. When every check passes, testdata/opencode/ holds the new fixtures and BASELINE: review
+# `git diff` and commit. Do not run other heavy work at the same time: the suite measures latency.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-all=0
-while [ $# -gt 0 ]; do
-  case "$1" in
-    --all) all=1 ;;
-    --short) export TOS_COMPAT_SHORT=1 ;;
-    --record) export TOS_COMPAT_RECORD=1 ;;
-    --keep) export TOS_COMPAT_KEEP=1 ;;
-    -h | --help) sed -n '2,12p' "$0"; exit 0 ;;
-    -*) echo "compat: unknown option $1" >&2; exit 2 ;;
-    *) export TOS_OPENCODE_VERSION="${1#v}" ;;
-  esac
-  shift
-done
+case "${1:-}" in
+  -h | --help) sed -n '2,8p' "$0"; exit 0 ;;
+  -*) echo "compat: unknown option $1" >&2; exit 2 ;;
+esac
+version="${1:-$(tr -d '[:space:]' < testdata/opencode/BASELINE)}"
+version="${version#v}"
 
-if [ "$all" = 1 ]; then
-  go test -count=1 -p 1 -timeout 30m ./...
+status=0
+# Run in the package directory: go test then prints the summary even when every check passes.
+(cd test/compat && TOS_OPENCODE_VERSION="$version" go test -tags compat -count=1 -timeout 30m) || status=$?
+
+bin="opencode-$version"
+if [ -f "$bin" ] && [ -t 0 ]; then
+  read -r -p "Delete $bin? [y/N] " answer
+  case "$answer" in
+    [yY]*) rm -f "$bin" && echo "Deleted $bin" ;;
+    *) echo "Kept $bin for the next run" ;;
+  esac
 fi
-go test -tags compat -count=1 -p 1 -timeout 30m ./test/compat/
+exit "$status"

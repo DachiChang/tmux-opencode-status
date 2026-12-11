@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"net/url"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -382,23 +381,6 @@ func (h *H) layerScenario(t *testing.T) {
 		h.clearPending(dir)
 	})
 
-	if h.cfg.Record {
-		h.check(t, "REC-01", "write scenario fixtures", func(c *C) {
-			out := filepath.Join(h.cfg.RepoRoot, "testdata", "opencode")
-			cmd := exec.Command("python3", filepath.Join(h.cfg.RepoRoot, "scripts", "contract", "deidentify.py"),
-				filepath.Join(raw, "scenario.json"), filepath.Join(raw, "scenario.sse"), filepath.Join(raw, "bootstrap.json"), out)
-			if b, err := cmd.CombinedOutput(); err != nil {
-				c.Fatalf("deidentify.py: %v\n%s", err, b)
-			} else {
-				c.Logf("%s", strings.TrimSpace(string(b)))
-			}
-			if h.cfg.OpencodeBin == "" {
-				if err := os.WriteFile(filepath.Join(out, "BASELINE"), []byte(h.ocVersion+"\n"), 0o644); err != nil {
-					c.Fatalf("%v", err)
-				}
-			}
-		})
-	}
 }
 
 // recordBootstrap saves the discovery data of family b in the shape deidentify.py reads.

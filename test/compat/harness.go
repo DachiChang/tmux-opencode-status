@@ -3,15 +3,10 @@
 // Package compat is the compatibility suite: it runs the plugin against a real OpenCode release and the local tmux
 // in an isolated sandbox and checks the behavior the plugin relies on (docs/contracts/opencode.md).
 //
-// Run it with scripts/compat.sh. Configuration comes from environment variables so that `go test -tags compat ./...`
-// also works:
-//
-//	TOS_OPENCODE_VERSION  OpenCode release to download (default: testdata/opencode/BASELINE)
-//	TOS_OPENCODE_BIN      use this opencode binary instead of downloading
-//	TOS_TMUX_BIN          tmux binary (default: tmux on PATH)
-//	TOS_COMPAT_RECORD=1   rewrite the regression fixtures from this run
-//	TOS_COMPAT_SHORT=1    skip the slow checks
-//	TOS_COMPAT_KEEP=1     keep the sandbox directory after the run
+// Run it with scripts/compat.sh [version]. The version comes from TOS_OPENCODE_VERSION (default:
+// testdata/opencode/BASELINE); tmux is the one on PATH. The release binary is kept at the repository root as
+// opencode-<version> and reused while it is there. When every check passes, the run rewrites the fixtures and
+// BASELINE in testdata/opencode/.
 package compat
 
 import (
@@ -41,40 +36,32 @@ const UserServicePort = 49374
 // Config is read from the environment.
 type Config struct {
 	OpencodeVersion string
-	OpencodeBin     string
 	TmuxBin         string
-	Record, Short   bool
-	Keep            bool
 	RepoRoot        string
 }
 
 func loadConfig() (Config, error) {
 	wd, _ := os.Getwd()
 	root, _ := filepath.Abs(filepath.Join(wd, "..", ".."))
-	c := Config{
-		OpencodeVersion: strings.TrimPrefix(strings.TrimSpace(os.Getenv("TOS_OPENCODE_VERSION")), "v"),
-		OpencodeBin:     os.Getenv("TOS_OPENCODE_BIN"),
-		TmuxBin:         os.Getenv("TOS_TMUX_BIN"),
-		Record:          os.Getenv("TOS_COMPAT_RECORD") == "1",
-		Short:           os.Getenv("TOS_COMPAT_SHORT") == "1",
-		Keep:            os.Getenv("TOS_COMPAT_KEEP") == "1",
-		RepoRoot:        root,
-	}
-	if c.OpencodeVersion == "" && c.OpencodeBin == "" {
+	c := Config{OpencodeVersion: strings.TrimPrefix(strings.TrimSpace(os.Getenv("TOS_OPENCODE_VERSION")), "v"), RepoRoot: root}
+	if c.OpencodeVersion == "" {
 		b, err := os.ReadFile(filepath.Join(root, "testdata", "opencode", "BASELINE"))
 		if err != nil {
-			return c, fmt.Errorf("TOS_OPENCODE_VERSION is not set and the baseline is unreadable: %w", err)
+			return c, fmt.Errorf("no version given and the baseline is unreadable: %w", err)
 		}
 		c.OpencodeVersion = strings.TrimSpace(string(b))
 	}
-	if c.TmuxBin == "" {
-		p, err := exec.LookPath("tmux")
-		if err != nil {
-			return c, errors.New("tmux not found on PATH; set TOS_TMUX_BIN")
-		}
-		c.TmuxBin = p
+	p, err := exec.LookPath("tmux")
+	if err != nil {
+		return c, errors.New("tmux not found on PATH")
 	}
+	c.TmuxBin = p
 	return c, nil
+}
+
+// OpencodePath is where the release binary is kept between runs.
+func (c Config) OpencodePath() string {
+	return filepath.Join(c.RepoRoot, "opencode-"+c.OpencodeVersion)
 }
 
 // H is the sandbox shared by all checks.
@@ -91,6 +78,7 @@ type H struct {
 	in, out                                       string // tmux socket paths: observed server and the server hosting real clients
 	mock                                          *Mock
 	report                                        *Report
+	paneFacts                                     []PaneFact // the pane matrix of this run, for panes.json
 }
 
 func (h *H) discoveryPath() string { return filepath.Join(h.state, "opencode", "service.json") }
@@ -182,7 +170,7 @@ func (h *H) buildPlugin() error {
 	}
 	out, _ := exec.Command("git", "-C", h.cfg.RepoRoot, "rev-parse", "--short", "HEAD").Output()
 	h.pluginCommit = strings.TrimSpace(string(out))
-	if dirty, _ := exec.Command("git", "-C", h.cfg.RepoRoot, "status", "--porcelain").Output(); len(bytes.TrimSpace(dirty)) > 0 {
+	if dirty, _ := exec.Command("git", "-C", h.cfg.RepoRoot, "status", "--porcelain", "--untracked-files=no").Output(); len(bytes.TrimSpace(dirty)) > 0 {
 		h.pluginCommit += " (with uncommitted changes)"
 	}
 	v, _ := os.ReadFile(filepath.Join(h.cfg.RepoRoot, "VERSION"))
@@ -190,28 +178,29 @@ func (h *H) buildPlugin() error {
 	return nil
 }
 
-// installOpencode puts the requested OpenCode at a path unique to this sandbox (downloaded there, or a copy of
-// TOS_OPENCODE_BIN), so cleanup can find its processes without touching the user's own. Nothing is kept outside
-// the sandbox: every run downloads the release again.
+// installOpencode uses opencode-<version> at the repository root, downloading it first when it is missing, and
+// clones it to a path unique to this sandbox so cleanup can find its processes without touching the user's own.
 func (h *H) installOpencode() error {
-	h.opencode = filepath.Join(h.bin, "opencode")
-	if src := h.cfg.OpencodeBin; src != "" {
-		if out, err := exec.Command("cp", "-c", src, h.opencode).CombinedOutput(); err != nil {
-			if out2, err2 := exec.Command("cp", src, h.opencode).CombinedOutput(); err2 != nil {
-				return fmt.Errorf("copy %s: %v %s / %v %s", src, err, out, err2, out2)
-			}
+	kept := h.cfg.OpencodePath()
+	if _, err := os.Stat(kept); err != nil {
+		fmt.Fprintf(os.Stderr, "compat: downloading OpenCode %s to %s\n", h.cfg.OpencodeVersion, kept)
+		if err := fetchOpencode(h.cfg.OpencodeVersion, kept); err != nil {
+			return fmt.Errorf("download OpenCode %s: %w", h.cfg.OpencodeVersion, err)
 		}
-	} else if err := fetchOpencode(h.cfg.OpencodeVersion, h.opencode); err != nil {
-		return fmt.Errorf("download OpenCode %s: %w", h.cfg.OpencodeVersion, err)
 	}
-	out, err := exec.Command(h.opencode, "--version").Output()
+	out, err := exec.Command(kept, "--version").Output()
 	if err != nil {
-		return fmt.Errorf("%s --version: %w", h.opencode, err)
+		return fmt.Errorf("%s --version: %w", kept, err)
 	}
-	h.ocVersion = strings.TrimPrefix(strings.TrimSpace(string(out)), "opencode v")
-	h.ocVersion = strings.TrimPrefix(h.ocVersion, "v")
-	if h.cfg.OpencodeBin == "" && h.ocVersion != h.cfg.OpencodeVersion {
-		return fmt.Errorf("downloaded OpenCode reports %q, want %q", h.ocVersion, h.cfg.OpencodeVersion)
+	h.ocVersion = strings.TrimPrefix(strings.TrimPrefix(strings.TrimSpace(string(out)), "opencode "), "v")
+	if h.ocVersion != h.cfg.OpencodeVersion {
+		return fmt.Errorf("%s reports version %q, want %q; delete it to download again", kept, h.ocVersion, h.cfg.OpencodeVersion)
+	}
+	h.opencode = filepath.Join(h.bin, "opencode")
+	if out, err := exec.Command("cp", "-c", kept, h.opencode).CombinedOutput(); err != nil {
+		if out2, err2 := exec.Command("cp", kept, h.opencode).CombinedOutput(); err2 != nil {
+			return fmt.Errorf("copy %s: %v %s / %v %s", kept, err, out, err2, out2)
+		}
 	}
 	return nil
 }
@@ -257,15 +246,21 @@ func fetchOpencode(version, dst string) error {
 			return err
 		}
 		defer rc.Close()
-		w, err := os.OpenFile(dst, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o755)
+		tmp := dst + ".download"
+		w, err := os.OpenFile(tmp, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o755)
 		if err != nil {
 			return err
 		}
 		if _, err := io.Copy(w, rc); err != nil {
 			w.Close()
+			os.Remove(tmp)
 			return err
 		}
-		return w.Close()
+		if err := w.Close(); err != nil {
+			os.Remove(tmp)
+			return err
+		}
+		return os.Rename(tmp, dst)
 	}
 	return fmt.Errorf("%s has no opencode binary", asset)
 }
@@ -511,7 +506,7 @@ func (h *H) sandboxPIDs() []int {
 
 func (h *H) cleanup() {
 	h.stopProcesses()
-	if h.cfg.Keep || h.root == "" {
+	if h.root == "" {
 		return
 	}
 	_ = filepath.Walk(h.root, func(p string, info os.FileInfo, err error) error {

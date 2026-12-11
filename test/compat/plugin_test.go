@@ -208,10 +208,7 @@ func (h *H) layerPlugin(t *testing.T) {
 			c.Harnessf("%v", err)
 		}
 		defer h.kill(pane)
-		n := 11
-		if h.cfg.Short {
-			n = 3
-		}
+		const n = 11
 		shown := func() bool { _, ok := h.group("launch"); return ok }
 		for i := range n {
 			h.typeLine(pane, "opencode")
@@ -385,7 +382,7 @@ func (h *H) layerPlugin(t *testing.T) {
 		_ = h.view(S)
 	})
 
-	h.slow(t, "E2E-10", "an idle daemon only reads", func(c *C) {
+	h.check(t, "E2E-10", "an idle daemon only reads", func(c *C) {
 		log := filepath.Join(h.root, "tmux-calls.log")
 		wrapper := fmt.Sprintf("#!/bin/sh\necho \"$*\" >> %q\nexec %q \"$@\"\n", log, h.cfg.TmuxBin)
 		if err := h.stopDaemon(); err != nil {

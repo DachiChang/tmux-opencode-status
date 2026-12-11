@@ -189,12 +189,7 @@ func (h *H) layerTUI(t *testing.T) {
 		}
 		h.interruptAll()
 		h.clearPending(h.dir("proj"))
-		if h.cfg.Record && !c.Failed() {
-			if err := h.writePanes(facts); err != nil {
-				c.Fatalf("write panes.json: %v", err)
-			}
-			c.Logf("wrote testdata/opencode/panes.json (%d panes)", len(facts))
-		}
+		h.paneFacts = facts
 	})
 
 	h.check(t, "TUI-02", "the TUI lists opened sessions under its physical working directory", func(c *C) {
@@ -324,11 +319,7 @@ func (h *H) layerTUI(t *testing.T) {
 			c.Harnessf("set-hook: %v %s", err, out)
 		}
 		defer h.ti("set-hook", "-gu", "pane-title-changed[99]")
-		n := 10
-		if h.cfg.Short {
-			n = 3
-		}
-		for i := range n {
+		for i := range 10 {
 			_ = os.WriteFile(log, nil, 0o644)
 			h.typeLine(pane, "opencode")
 			if !waitFor(15*time.Second, func() bool { return h.altOn(pane) && h.paneCmd(pane) == "opencode" }) {
@@ -365,7 +356,7 @@ func firstLines(s string, n int) string {
 }
 
 // writePanes saves the matrix as the de-identified panes.json fixture.
-func (h *H) writePanes(facts []PaneFact) error {
+func (h *H) writePanes(facts []PaneFact, dir string) error {
 	rel := func(p string) (string, error) {
 		if p == h.work {
 			return "/work", nil
@@ -393,5 +384,5 @@ func (h *H) writePanes(facts []PaneFact) error {
 	if err := enc.Encode(out); err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(h.cfg.RepoRoot, "testdata", "opencode", "panes.json"), bytes.TrimRight(b.Bytes(), "\n"), 0o644)
+	return os.WriteFile(filepath.Join(dir, "panes.json"), bytes.TrimRight(b.Bytes(), "\n"), 0o644)
 }

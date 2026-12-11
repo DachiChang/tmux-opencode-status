@@ -10,7 +10,7 @@ import (
 
 // layerSlow (L6): situations only timeouts and the low-frequency catch-up can detect.
 func (h *H) layerSlow(t *testing.T) {
-	h.slow(t, "SL-01", "a silent event stream turns into unknown, then recovers", func(c *C) {
+	h.check(t, "SL-01", "a silent event stream turns into unknown, then recovers", func(c *C) {
 		d, err := h.disc()
 		if err != nil {
 			c.Harnessf("%v", err)
@@ -44,7 +44,7 @@ func (h *H) layerSlow(t *testing.T) {
 		}
 	})
 
-	h.slow(t, "SL-02", "TUI start and exit with terminal titles off", func(c *C) {
+	h.check(t, "SL-02", "TUI start and exit with terminal titles off", func(c *C) {
 		pane, err := h.window("notitle", h.dir("notitle"))
 		if err != nil {
 			c.Harnessf("%v", err)

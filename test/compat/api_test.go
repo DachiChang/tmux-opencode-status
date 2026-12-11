@@ -239,7 +239,7 @@ func (h *H) layerAPI(t *testing.T) {
 		}
 	})
 
-	h.slow(t, "API-09", "heartbeat interval", func(c *C) {
+	h.check(t, "API-09", "heartbeat interval", func(c *C) {
 		s, err := h.openStream(ocsrc.SSETypes, nil)
 		if err != nil || s.Status != 200 {
 			c.Fatalf("stream: %v", err)
