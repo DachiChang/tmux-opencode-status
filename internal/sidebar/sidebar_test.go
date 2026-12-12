@@ -323,8 +323,8 @@ func TestDirectoriesSortByFullPathAndKeepExactIdentity(t *testing.T) {
 	got := w.out.screen(30)
 	var tabs []string
 	for _, l := range got {
-		if strings.HasPrefix(l, "! ") {
-			tabs = append(tabs, strings.TrimPrefix(l, "! "))
+		if after, ok := strings.CutPrefix(l, "! "); ok {
+			tabs = append(tabs, after)
 		}
 	}
 	if strings.Join(tabs, ",") != "a-1,link-1,z-1,z-2" {

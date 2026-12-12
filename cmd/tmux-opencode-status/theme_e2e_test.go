@@ -36,7 +36,7 @@ func (e *env) eventuallyStyled(within time.Duration, what string, ok func(string
 
 // projectLine is the line that contains the project name (including SGR).
 func projectLine(screen, name string) string {
-	for _, l := range strings.Split(screen, "\n") {
+	for l := range strings.SplitSeq(screen, "\n") {
 		if strings.Contains(l, name) {
 			return l
 		}

@@ -94,7 +94,7 @@ func (o *options) client(allowEnv bool) (*tmuxsrc.Client, error) {
 
 // socketFromEnv extracts the socket path from $TMUX (format <socket path>,<server pid>,<session>).
 func socketFromEnv(v string) string {
-	for i := 0; i < 2; i++ {
+	for range 2 {
 		j := strings.LastIndex(v, ",")
 		if j < 0 {
 			return ""

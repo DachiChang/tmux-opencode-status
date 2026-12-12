@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"maps"
 	"os/exec"
 	"sort"
 	"strconv"
@@ -99,7 +100,7 @@ func parsePanes(out []byte) ([]sidebar.PaneFact, error) {
 	seen := map[string]bool{}
 	facts := []sidebar.PaneFact{}
 	var unresolved []string
-	for _, line := range strings.Split(strings.TrimRight(string(out), "\n"), "\n") {
+	for line := range strings.SplitSeq(strings.TrimRight(string(out), "\n"), "\n") {
 		f := strings.SplitN(line, "\t", 4)
 		if len(f) != 4 || seen[f[0]] {
 			continue
@@ -126,9 +127,7 @@ func (c *Client) Publish(p render.Published) error {
 	var s strings.Builder
 	s.WriteString("set-option -g side-status-width " + strconv.Itoa(c.Width) + "\n")
 	opts := make(map[string]string, len(p.Options)+1)
-	for n, v := range p.Options {
-		opts[n] = v
-	}
+	maps.Copy(opts, p.Options)
 	if c.jumpTrigger != "" {
 		// The actually bound trigger key is written together with the layout: a handed-over new instance and stop both learn from here which key to unbind.
 		opts[render.BoundTriggerOption] = c.jumpTrigger
@@ -168,7 +167,7 @@ func (c *Client) existingPluginOptions() map[string]bool {
 	if err != nil {
 		return found
 	}
-	for _, line := range strings.Split(string(out), "\n") {
+	for line := range strings.SplitSeq(string(out), "\n") {
 		if name, _, _ := strings.Cut(line, " "); strings.HasPrefix(name, render.OptPrefix) {
 			found[name] = true
 		}
@@ -252,7 +251,7 @@ func (c *Client) Swatches() (map[string]string, error) {
 		return nil, err
 	}
 	res := map[string]string{}
-	for _, rec := range strings.Split(string(out), swatchEnd) {
+	for rec := range strings.SplitSeq(string(out), swatchEnd) {
 		name, val, ok := strings.Cut(strings.TrimPrefix(rec, "\n"), swatchNameSep)
 		if !ok {
 			continue
@@ -288,13 +287,13 @@ func (c *Client) SessionOverrides() ([]SessionOverride, error) {
 		return nil, err
 	}
 	var res []SessionOverride
-	for _, id := range strings.Fields(string(out)) {
+	for id := range strings.FieldsSeq(string(out)) {
 		opts, err := c.tmux("", "show-options", "-t", id)
 		if err != nil {
 			continue // the session disappeared between queries
 		}
 		o := SessionOverride{TmuxSession: id}
-		for _, line := range strings.Split(string(opts), "\n") {
+		for line := range strings.SplitSeq(string(opts), "\n") {
 			name, val, _ := strings.Cut(line, " ")
 			if name == "side-status" || name == "side-status-width" || name == "side-status-format" {
 				if name == "side-status-format" {
@@ -393,11 +392,9 @@ func (c *Client) WatchEvents(ctx context.Context, wake chan<- struct{}) error {
 		return err
 	}
 	var titleLoop sync.WaitGroup
-	titleLoop.Add(1)
-	go func() {
-		defer titleLoop.Done()
+	titleLoop.Go(func() {
 		c.waitLoop(ctx, titleChannel, titleMinGap, wake)
-	}()
+	})
 	defer titleLoop.Wait()
 	defer c.RemoveHooks()
 	// Changes that happen before the hooks are installed produce no notification; after installing, wake once more so changes in the startup gap need not wait for the low-frequency catch-up.

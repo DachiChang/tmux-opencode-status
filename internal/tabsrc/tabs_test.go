@@ -1,7 +1,6 @@
 package tabsrc
 
 import (
-	"context"
 	"os"
 	"path/filepath"
 	"testing"
@@ -26,8 +25,7 @@ func TestWatchWakesOnceWhenReadyEvenWithoutAnyFileEvent(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "tabs.json"), []byte(`{}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 	wake := make(chan struct{}, 1)
 	go Source{Path: filepath.Join(dir, "tabs.json")}.Watch(ctx, wake)
 
@@ -42,8 +40,7 @@ func TestWatchWakesOnceWhenReadyEvenWithoutAnyFileEvent(t *testing.T) {
 func TestWatchStillWakesOnRenameUpdates(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "tabs.json")
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 	wake := make(chan struct{}, 1)
 	go Source{Path: path}.Watch(ctx, wake)
 	waitWake(t, wake, time.Second) // ready wake (if any)

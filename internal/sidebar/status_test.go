@@ -104,7 +104,7 @@ func (lw *liveWorld) eventually(t *testing.T, what string, ok func(screen string
 }
 
 func hasLine(s, line string) bool {
-	for _, l := range strings.Split(s, "\n") {
+	for l := range strings.SplitSeq(s, "\n") {
 		if strings.TrimRight(l, " ") == line {
 			return true
 		}

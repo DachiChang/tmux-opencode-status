@@ -50,7 +50,7 @@ func Publish(groups []Group, width int) Published {
 func PublishView(v View, width int, th Theme) Published {
 	if v.Notice != "" {
 		var lines []string
-		for _, para := range strings.Split(v.Notice, "\n") {
+		for para := range strings.SplitSeq(v.Notice, "\n") {
 			for i, l := range wrap(para, max(width-2*margin-noticePrefixWidth, 1)) {
 				lines = append(lines, l)
 				v.noticeContinuation = append(v.noticeContinuation, i > 0)

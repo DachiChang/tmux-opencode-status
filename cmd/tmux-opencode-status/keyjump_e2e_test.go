@@ -82,7 +82,7 @@ func (e *env) waitPrefixBinding(within time.Duration, key, want string) {
 
 func (e *env) tosOptions() []string {
 	var names []string
-	for _, l := range strings.Split(e.inTmux("show-options", "-g"), "\n") {
+	for l := range strings.SplitSeq(e.inTmux("show-options", "-g"), "\n") {
 		if name, _, _ := strings.Cut(l, " "); strings.HasPrefix(name, "@tos_") {
 			names = append(names, name)
 		}

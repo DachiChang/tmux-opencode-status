@@ -225,9 +225,6 @@ func valueOr(v, fallback string) string {
 }
 
 func since(t time.Time) string {
-	d := time.Since(t).Round(time.Second)
-	if d < 0 {
-		d = 0
-	}
+	d := max(time.Since(t).Round(time.Second), 0)
 	return d.String()
 }

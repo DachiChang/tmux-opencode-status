@@ -228,7 +228,7 @@ func (e *env) tuiCmd(prefix, dir string, extra ...string) string {
 func (e *env) sidebar() string {
 	e.t.Helper()
 	var lines []string
-	for _, l := range strings.Split(e.outTmux("capture-pane", "-p", "-t", "hold"), "\n") {
+	for l := range strings.SplitSeq(e.outTmux("capture-pane", "-p", "-t", "hold"), "\n") {
 		r := []rune(l)
 		if len(r) > 35 {
 			r = r[:35]
@@ -548,7 +548,7 @@ func TestPendingApprovalsAndAnswersOnARealTmuxWithFakeOpenCodeService(t *testing
 	svc.AskPermission("per_4", "ses_2")
 	e.eventually(time.Second, "waiting for approval", func(s string) bool { return strings.Contains(s, "? calm") })
 	var own []string
-	for _, l := range strings.Split(e.inTmux("show-options", "-g"), "\n") {
+	for l := range strings.SplitSeq(e.inTmux("show-options", "-g"), "\n") {
 		if strings.HasPrefix(l, "@tos_layout_") {
 			own = append(own, l)
 		}
@@ -899,7 +899,7 @@ func tmuxLogShim(t *testing.T) (path, logFile string) {
 func countCalls(t *testing.T, logFile, sub string) int {
 	b, _ := os.ReadFile(logFile)
 	n := 0
-	for _, l := range strings.Split(string(b), "\n") {
+	for l := range strings.SplitSeq(string(b), "\n") {
 		if strings.Contains(l, sub) {
 			n++
 		}

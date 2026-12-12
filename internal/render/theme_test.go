@@ -204,7 +204,7 @@ func TestEveryLineStaysWithinWidthMinusMargin(t *testing.T) {
 	hostile := "x #[fg=red] #{pane_id} ## \u202e" + strings.Repeat("a", 60)
 	var tabs []render.Tab
 	for _, st := range []render.State{render.Running, render.Attention, render.FinishedUnread, render.FailedUnread, render.DataProblem} {
-		for i := 0; i < 120; i++ {
+		for i := range 120 {
 			tabs = append(tabs, render.Tab{Title: long, State: st, SessionID: string(rune('a'+st)) + string(rune(i+0x100))})
 		}
 	}
@@ -215,7 +215,7 @@ func TestEveryLineStaysWithinWidthMinusMargin(t *testing.T) {
 				Notice: long + "\n" + hostile, Empty: long,
 			}
 			p := render.PublishView(v, width, render.DefaultTheme())
-			for _, l := range strings.Split(p.Options[render.MainOption], "\n") {
+			for l := range strings.SplitSeq(p.Options[render.MainOption], "\n") {
 				if w := cellwidthOf(l); w > width-1 {
 					t.Fatalf("width=%d: line width %d exceeds %d: %q", width, w, width-1, render.StripStyles(l))
 				}
@@ -231,7 +231,7 @@ func TestLongNoticeWrapsReservingTheTriangleAndAlignsContinuationLines(t *testin
 	if len(ls) < 2 {
 		t.Fatalf("should wrap into multiple lines: %q", ls)
 	}
-	var joined string
+	var joined strings.Builder
 	for i, l := range ls {
 		pl := render.StripStyles(l)
 		if w := cellwidthOf(l); w > 34 {
@@ -246,10 +246,10 @@ func TestLongNoticeWrapsReservingTheTriangleAndAlignsContinuationLines(t *testin
 		if i > 0 && strings.Contains(pl, "▲") {
 			t.Errorf("continuation lines should not repeat ▲: %q", pl)
 		}
-		joined += strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(pl), "▲"))
+		joined.WriteString(strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(pl), "▲")))
 	}
-	if joined != text {
-		t.Errorf("text was lost after wrapping: %q", joined)
+	if joined.String() != text {
+		t.Errorf("text was lost after wrapping: %q", joined.String())
 	}
 	// The first line reserves 2 cells for ▲: 34 content cells - 1 left margin - 2 for ▲ and the space = 31 cells for text (each wide character takes 2 cells → 15 characters)
 	if first := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(render.StripStyles(ls[0])), "▲")); cellwidth.String(first) > 31 {

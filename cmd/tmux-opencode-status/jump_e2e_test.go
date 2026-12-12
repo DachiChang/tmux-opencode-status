@@ -27,7 +27,7 @@ func isKeyJumpLine(l string) bool {
 // and the remaining output after removing that line and the keyboard-jump bindings; the plugin takes over only the click-to-jump binding and its own keyboard-jump bindings.
 func splitJumpBinding(keys string) (binding, others string, found bool) {
 	var rest []string
-	for _, l := range strings.Split(keys, "\n") {
+	for l := range strings.SplitSeq(keys, "\n") {
 		if isKeyJumpLine(l) {
 			continue
 		}

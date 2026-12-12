@@ -352,7 +352,7 @@ func TestLeadingInvisibleCharactersCannotWidenTheirNeighbours(t *testing.T) {
 func TestAbsurdlyLargeCountsNeverPushASummaryPastTheEdge(t *testing.T) {
 	var tabs []render.Tab
 	for _, st := range []render.State{render.Running, render.Attention, render.FinishedUnread, render.FailedUnread, render.DataProblem} {
-		for i := 0; i < 120; i++ {
+		for i := range 120 {
 			tabs = append(tabs, render.Tab{Title: "t", State: st, SessionID: string(rune('a'+st)) + string(rune(i+0x100))})
 		}
 	}
@@ -381,9 +381,9 @@ func TestLongNoticeWrapsInsteadOfOverflowing(t *testing.T) {
 
 func manyGroups(n int) []render.Group {
 	var groups []render.Group
-	for i := 0; i < n; i++ {
+	for i := range n {
 		var tabs []render.Tab
-		for j := 0; j < 4; j++ {
+		for j := range 4 {
 			tabs = append(tabs, render.Tab{Title: fmt.Sprintf("tab-%02d-%d", i, j), State: render.Idle, SessionID: fmt.Sprintf("s%d-%d", i, j)})
 		}
 		groups = append(groups, render.Group{Name: fmt.Sprintf("dir-%02d", i), Tabs: tabs})

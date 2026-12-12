@@ -69,7 +69,7 @@ func (e *env) start(sock string, extra ...string) (string, error) {
 func (e *env) daemons(sock string) []int {
 	out, _ := exec.Command("ps", "-axo", "pid=,command=").Output()
 	var pids []int
-	for _, l := range strings.Split(string(out), "\n") {
+	for l := range strings.SplitSeq(string(out), "\n") {
 		l = strings.TrimSpace(l)
 		// start launches run with an explicit -S <socket path>; running run directly may use -L <name>.
 		if !strings.Contains(l, e.daemonBin) || !(strings.Contains(l, " -L "+sock+" ") || strings.Contains(l, "/"+sock+" ")) {
@@ -88,7 +88,7 @@ func (e *env) daemons(sock string) []int {
 
 func (e *env) stopStartedDaemons() {
 	out, _ := exec.Command("ps", "-axo", "pid=,command=").Output()
-	for _, l := range strings.Split(string(out), "\n") {
+	for l := range strings.SplitSeq(string(out), "\n") {
 		if strings.Contains(l, e.daemonBin) && !strings.Contains(l, "ps -axo") {
 			pid, _ := strconv.Atoi(strings.Fields(l)[0])
 			if pid > 0 && pid != os.Getpid() {
@@ -149,7 +149,7 @@ func TestStartIsIdempotentAndReloadsNeverLeaveASecondInstance(t *testing.T) {
 	e.eventually(3*time.Second, "sidebar shows after start", func(s string) bool { return strings.Contains(s, "! 修正登入") })
 
 	// Reloading the configuration file runs start again: the same instance, the same pid
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		if out, err := e.start(e.in, "-show"); err != nil {
 			t.Fatalf("repeated start: %v\n%s", err, out)
 		}
@@ -163,14 +163,12 @@ func TestConcurrentStartsLeaveExactlyOneInstance(t *testing.T) {
 	e := newLifecycleEnv(t)
 	var wg sync.WaitGroup
 	errs := make(chan string, 12)
-	for i := 0; i < 12; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	for range 12 {
+		wg.Go(func() {
 			if out, err := e.start(e.in, "-show"); err != nil {
 				errs <- fmt.Sprintf("%v: %s", err, out)
 			}
-		}()
+		})
 	}
 	wg.Wait()
 	close(errs)
@@ -311,7 +309,7 @@ func TestTwoSocketsRunIndependentInstances(t *testing.T) {
 
 func grep(s, sub string) string {
 	var out []string
-	for _, l := range strings.Split(s, "\n") {
+	for l := range strings.SplitSeq(s, "\n") {
 		if strings.Contains(l, sub) {
 			out = append(out, l)
 		}
@@ -501,7 +499,7 @@ func TestStopCleansOnlyThePluginsOwnResources(t *testing.T) {
 	}
 	e.waitDaemons(e.in, 0, 3*time.Second, "stop")
 	opts := e.inTmux("show-options", "-g")
-	for _, l := range strings.Split(opts, "\n") {
+	for l := range strings.SplitSeq(opts, "\n") {
 		if strings.HasPrefix(l, "@tos_") {
 			t.Fatalf("no @tos_* should remain after stop:\n%s", grep(opts, "tos_"))
 		}

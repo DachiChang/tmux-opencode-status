@@ -240,7 +240,7 @@ func (e *env) installDir(arch string) string {
 func (e *env) daemons() []int {
 	out, _ := exec.Command("ps", "-axo", "pid=,command=").Output()
 	var pids []int
-	for _, l := range strings.Split(string(out), "\n") {
+	for l := range strings.SplitSeq(string(out), "\n") {
 		l = strings.TrimSpace(l)
 		if !strings.Contains(l, filepath.Join(e.plugin, "bin")) || !strings.Contains(l, " run ") {
 			continue
@@ -313,7 +313,7 @@ func (e *env) waitSideStatus(want string) {
 // the opencode-status-jump key table (ADR-0005).
 func (e *env) keys() string {
 	var out []string
-	for _, l := range strings.Split(e.rawTmux("list-keys"), "\n") {
+	for l := range strings.SplitSeq(e.rawTmux("list-keys"), "\n") {
 		if f := strings.Fields(l); len(f) >= 4 && f[3] == "MouseDown1SideStatus" {
 			continue
 		}
@@ -560,14 +560,12 @@ func TestRepeatedAndConcurrentLoadsDownloadOnceAndKeepOneInstance(t *testing.T) 
 
 	var wg sync.WaitGroup
 	errs := make(chan string, 4)
-	for i := 0; i < 4; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	for range 4 {
+		wg.Go(func() {
 			if out, err := e.load(); err != nil {
 				errs <- fmt.Sprintf("%v\n%s", err, out)
 			}
-		}()
+		})
 	}
 	wg.Wait()
 	close(errs)
@@ -580,7 +578,7 @@ func TestRepeatedAndConcurrentLoadsDownloadOnceAndKeepOneInstance(t *testing.T) 
 	}
 
 	e.rawTmux("set-option", "-g", "side-status", "off") // the user hides the sidebar
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		e.mustLoad()
 	}
 	if got := e.waitDaemons(1); got[0] != pids[0] {

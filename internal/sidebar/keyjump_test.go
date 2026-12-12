@@ -154,7 +154,7 @@ func TestLettersSkipGroupsWithoutAJumpTarget(t *testing.T) {
 }
 
 func manyTUIs(w *world, n int) {
-	for i := 0; i < n; i++ {
+	for i := range n {
 		w.panes.panes = append(w.panes.panes, tui(fmt.Sprintf("%%%d", i+1), fmt.Sprintf("/work/d%02d", i)))
 	}
 }

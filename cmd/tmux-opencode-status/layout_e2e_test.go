@@ -31,7 +31,7 @@ func (e *env) clientScreen(name string) []string {
 func (e *env) rawClientScreen(name string) []string {
 	e.t.Helper()
 	var out []string
-	for _, l := range strings.Split(e.outTmux("capture-pane", "-p", "-t", name), "\n") {
+	for l := range strings.SplitSeq(e.outTmux("capture-pane", "-p", "-t", name), "\n") {
 		// 36 cells = 35 cells of content + 1 cell of divider; cut by cell width so wide characters are not split in half.
 		var b strings.Builder
 		w := 0
@@ -87,7 +87,7 @@ func contains(ls []string, s string) bool { return strings.Contains(strings.Join
 func TestLayoutOnRealClientsDisambiguationSummarySingleLayoutAndTmuxTruncation(t *testing.T) {
 	e := newEnv(t)
 	svc := fakeoc.New(t)
-	for i := 0; i < 12; i++ {
+	for i := range 12 {
 		svc.AddSession(fmt.Sprintf("ses_%02d", i), "")
 	}
 	svc.WriteServiceFile(e.servicePath)
@@ -158,7 +158,7 @@ func TestLayoutOnRealClientsDisambiguationSummarySingleLayoutAndTmuxTruncation(t
 		return strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(ls[0]), "OPENCODE"))
 	}
 	var layouts []string
-	for _, l := range strings.Split(e.inTmux("show-options", "-g"), "\n") {
+	for l := range strings.SplitSeq(e.inTmux("show-options", "-g"), "\n") {
 		if strings.HasPrefix(l, "@tos_") {
 			layouts = append(layouts, l)
 		}

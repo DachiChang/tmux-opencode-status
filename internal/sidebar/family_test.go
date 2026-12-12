@@ -280,7 +280,7 @@ func TestFamilyLargerThanOnePageIsFullyDiscovered(t *testing.T) {
 	lw := startLive(t)
 	lw.publishService()
 	lw.svc.Seed("ses_R", "", "", 0, 0, false)
-	for i := 0; i < 120; i++ {
+	for i := range 120 {
 		lw.svc.Seed(fmt.Sprintf("ses_c%03d", i), "ses_R", "", 0, 0, false)
 	}
 	lw.svc.Seed("ses_deep", "ses_c119", "", 0, 0, false) // a grandchild under a child on the last page

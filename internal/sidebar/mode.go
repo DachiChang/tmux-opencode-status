@@ -82,7 +82,7 @@ func displayNames(dirs []string) []string {
 	segs := make([][]string, len(dirs))
 	depth := make([]int, len(dirs))
 	for i, dir := range dirs {
-		for _, p := range strings.Split(dir, "/") {
+		for p := range strings.SplitSeq(dir, "/") {
 			if p != "" {
 				segs[i] = append(segs[i], p)
 			}

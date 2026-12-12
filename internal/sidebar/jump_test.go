@@ -21,7 +21,7 @@ func (f *fakeOut) jumpTargetsAndRows(t *testing.T, avail int) (targets []string,
 	f.mu.Lock()
 	raw := f.truncatedLayoutLocked(avail)
 	f.mu.Unlock()
-	for _, line := range strings.Split(raw, "\n") {
+	for line := range strings.SplitSeq(raw, "\n") {
 		if m := rangeRe.FindStringSubmatch(line); m != nil {
 			targets, rows = append(targets, m[1]), append(rows, render.StripStyles(m[2]))
 			continue

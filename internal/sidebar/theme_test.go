@@ -1,6 +1,7 @@
 package sidebar_test
 
 import (
+	"maps"
 	"strings"
 	"sync"
 	"testing"
@@ -24,9 +25,7 @@ func (f *fakeTheme) Swatches() (map[string]string, error) {
 		return nil, f.err
 	}
 	out := map[string]string{}
-	for k, v := range f.raw {
-		out[k] = v
-	}
+	maps.Copy(out, f.raw)
 	return out, nil
 }
 
